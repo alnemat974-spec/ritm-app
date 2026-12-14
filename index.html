@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#101010" />
+    <title>Ритм — планы и учёба</title>
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icons/ritm-icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css?v=6" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
+    <script src="app.js?v=8" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Ритм, на главную">
+          <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span>ритм<span class="brand-period">.</span></span>
+        </a>
+        <nav class="main-nav" aria-label="Разделы">
+          <button class="nav-button is-active" type="button" data-view="calendar" aria-pressed="true"><span class="nav-icon" aria-hidden="true">▦</span><span class="nav-label">Календарь</span></button>
+          <button class="nav-button" type="button" data-view="math" aria-pressed="false"><span class="nav-icon" aria-hidden="true">∑</span><span class="nav-label">Математика</span></button>
+          <button class="nav-button" type="button" data-view="english" aria-pressed="false"><span class="nav-icon" aria-hidden="true">A</span><span class="nav-label">Английский</span></button>
+          <button class="nav-button" type="button" data-view="friends" aria-pressed="false"><span class="nav-icon" aria-hidden="true">◎</span><span class="nav-label">Друзья</span></button>
+        </nav>
+        <div class="topbar-tools">
+          <div class="topbar-meta"><span class="live-dot"></span>ЛИЧНОЕ ПРОСТРАНСТВО</div>
+          <button class="today-button" id="today-button" type="button">Сегодня <span aria-hidden="true">↗</span></button>
+          <button class="account-button" id="account-button" type="button">Войти</button>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <section class="view calendar-view is-active" id="calendar-view" aria-label="Календарь">
+        <section class="intro" aria-labelledby="page-title">
+          <div>
+            <p class="eyebrow">ПЛАН НА ГОД</p>
+            <h1 id="page-title">Время для <span>своего.</span></h1>
+            <p class="intro-copy">Каждый день начинается с маленького плана.</p>
+          </div>
+          <div class="year-switcher" aria-label="Выбрать год">
+            <button class="icon-button" id="prev-year" type="button" aria-label="Предыдущий год" title="Предыдущий год">←</button>
+            <span id="year-label" aria-live="polite"></span>
+            <button class="icon-button" id="next-year" type="button" aria-label="Следующий год" title="Следующий год">→</button>
+          </div>
+        </section>
+
+        <section class="year-summary" aria-label="Сводка за год">
+          <div class="summary-label"><span class="summary-spark" aria-hidden="true">✳</span> ТВОЙ ГОД В ПЛАНАХ</div>
+          <div class="summary-stats">
+            <div class="summary-stat"><strong id="planned-count">0</strong><span>дней с планом</span></div>
+            <div class="summary-divider"></div>
+            <div class="summary-stat"><strong id="done-count">0</strong><span>дел выполнено</span></div>
+          </div>
+          <div class="summary-note">Маленькие шаги складываются в большое <span>✨</span></div>
+        </section>
+
+        <section class="day-widget" aria-labelledby="today-widget-title">
+          <div class="day-widget-main">
+            <p class="eyebrow">ВИДЖЕТ ДНЯ <span class="widget-live-mark"></span></p>
+            <div class="day-widget-heading"><h2 id="today-widget-title">План на сегодня</h2><span id="today-widget-date"></span></div>
+            <div class="today-widget-list" id="today-widget-list"></div>
+            <p class="widget-empty" id="today-widget-empty">Добавь дела в календарь, и ближайшие появятся здесь.</p>
+          </div>
+          <div class="day-widget-tools">
+            <button class="widget-action" id="open-widget-day" type="button"><span aria-hidden="true">↗</span> Открыть день</button>
+            <button class="widget-action install-action" id="install-app-button" type="button"><span aria-hidden="true">↓</span> На экран телефона</button>
+            <span class="install-status" id="install-status" role="status"></span>
+          </div>
+        </section>
+
+        <div class="months-heading">
+          <div><h2>Все месяцы</h2><span>Выбери день, чтобы составить план</span></div>
+        </div>
+        <section class="months-grid" id="months-grid" aria-label="Календарь на год"></section>
+        </section>
+
+        <section class="view study-view" id="study-view" aria-labelledby="study-title" hidden>
+          <div class="study-heading">
+            <div>
+              <p class="eyebrow" id="subject-kicker">УЧЕБНАЯ СТУДИЯ</p>
+              <h1 id="study-title">Математика</h1>
+              <p class="intro-copy" id="subject-description">Разбирай тему по шагам и тренируйся на задачах.</p>
+            </div>
+            <div class="agent-status-chip"><span class="live-dot"></span>АГЕНТ ГОТОВ</div>
+          </div>
+
+          <div class="study-layout">
+            <aside class="agent-panel" aria-labelledby="agent-title">
+              <div class="agent-profile">
+                <div class="agent-avatar" aria-hidden="true"><span>✳</span><i></i></div>
+                <div>
+                  <p class="agent-online"><span class="live-dot"></span>УЧЕБНЫЙ АГЕНТ</p>
+                  <h2 id="agent-title">Нова</h2>
+                </div>
+              </div>
+              <p class="agent-intro" id="agent-intro">Напиши тему, которую хочешь разобрать. Я подготовлю короткую тренировку.</p>
+
+              <form id="topic-form" class="topic-form">
+                <label for="topic-input">ТЕМА ЗАНЯТИЯ</label>
+                <textarea id="topic-input" maxlength="90" rows="3" placeholder="Например: линейные уравнения" required></textarea>
+                <div class="form-row">
+                  <label for="level-select">СЛОЖНОСТЬ</label>
+                  <select id="level-select">
+                    <option value="starter">Начальная</option>
+                    <option value="steady" selected>Средняя</option>
+                    <option value="stretch">Продвинутая</option>
+                  </select>
+                </div>
+                <button class="generate-button" id="generate-button" type="submit">
+                  <span aria-hidden="true">✦</span> Разобрать тему <span class="button-arrow" aria-hidden="true">→</span>
+                </button>
+              </form>
+
+              <div class="topic-ideas">
+                <p>ПОПРОБУЙ ТЕМУ</p>
+                <div class="topic-suggestions" id="topic-suggestions"></div>
+              </div>
+              <p class="agent-footnote"><span aria-hidden="true">◈</span> Задания собираются прямо здесь, без аккаунта</p>
+            </aside>
+
+            <section class="assignment-panel" aria-labelledby="assignment-title">
+              <div class="assignment-top">
+                <div>
+                  <p class="eyebrow">ТВОЯ ПРАКТИКА</p>
+                  <h2 id="assignment-title">Тренировка</h2>
+                  <p class="assignment-description" id="assignment-description">Выбери тему слева, и Нова подготовит задания.</p>
+                </div>
+                <div class="assignment-progress" id="assignment-progress" hidden>
+                  <strong id="completed-tasks">0</strong><span> / </span><span id="total-tasks">0</span>
+                  <small>ВЫПОЛНЕНО</small>
+                </div>
+              </div>
+              <section class="lesson-explanation" id="lesson-explanation" aria-labelledby="lesson-title" hidden>
+                <div class="lesson-heading"><span class="lesson-step">РАЗБОР</span><h3 id="lesson-title">Разберём тему</h3></div>
+                <p class="lesson-copy" id="lesson-copy"></p>
+                <div class="worked-example"><span>ПРИМЕР С РЕШЕНИЕМ</span><p id="worked-example"></p></div>
+              </section>
+              <div class="assignment-list" id="assignment-list" aria-live="polite"></div>
+              <div class="assignment-empty" id="assignment-empty">
+                <div class="empty-mark" aria-hidden="true"><span>∿</span><span>∿</span><span>∿</span></div>
+                <h3>Место для новых идей</h3>
+                <p>Задай тему занятия, и здесь появится твоя тренировка.</p>
+              </div>
+              <div class="agent-message" id="agent-message" role="status" aria-live="polite"></div>
+            </section>
+          </div>
+        </section>
+        <section class="view friends-view" id="friends-view" aria-labelledby="friends-title" hidden>
+          <div class="friends-heading">
+            <div>
+              <p class="eyebrow">УЧИТЕСЬ ВМЕСТЕ</p>
+              <h1 id="friends-title">Люди и идеи<span>.</span></h1>
+              <p class="intro-copy">Находи друзей по нику и смотри только то, чем они поделились.</p>
+            </div>
+            <div class="privacy-badge"><span aria-hidden="true">◈</span> ТОЛЬКО С РАЗРЕШЕНИЯ</div>
+          </div>
+
+          <div class="friends-layout">
+            <aside class="friends-sidebar">
+              <form class="friend-search-form" id="friend-search-form">
+                <label for="friend-search">ПОИСК ПО НИКУ</label>
+                <div class="friend-search-control">
+                  <span aria-hidden="true">⌕</span>
+                  <input id="friend-search" type="search" minlength="2" maxlength="24" placeholder="Например, alex_7" autocomplete="off" />
+                  <button type="submit" aria-label="Найти пользователя" title="Найти">→</button>
+                </div>
+                <p class="search-hint">Ищи по части ника, начиная от двух символов.</p>
+              </form>
+
+              <section class="friend-list-section" aria-labelledby="search-results-title">
+                <div class="friend-section-heading"><h2 id="search-results-title">Результаты</h2><span id="search-result-count"></span></div>
+                <div id="friend-search-results" class="friend-rows"></div>
+              </section>
+              <section class="friend-list-section" aria-labelledby="requests-title">
+                <div class="friend-section-heading"><h2 id="requests-title">Заявки</h2><span class="pending-count" id="pending-count"></span></div>
+                <div id="friend-requests" class="friend-rows"></div>
+              </section>
+              <section class="friend-list-section" aria-labelledby="my-friends-title">
+                <div class="friend-section-heading"><h2 id="my-friends-title">Мои друзья</h2><span id="friend-count"></span></div>
+                <div id="friend-list" class="friend-rows"></div>
+              </section>
+
+              <form class="sharing-settings" id="sharing-form">
+                <div class="sharing-title"><span aria-hidden="true">◈</span><div><h2>Что показывать</h2><p>Друзья увидят только включённое.</p></div></div>
+                <label class="share-option"><span>Календарь</span><input type="checkbox" id="share-calendar" /><i></i></label>
+                <label class="share-option"><span>Математика</span><input type="checkbox" id="share-math" /><i></i></label>
+                <label class="share-option"><span>Английский</span><input type="checkbox" id="share-english" /><i></i></label>
+                <button class="sync-data-button" id="sync-account-data" type="button">Синхронизировать мои планы</button>
+                <p class="sharing-status" id="sharing-status" role="status"></p>
+              </form>
+            </aside>
+
+            <section class="friend-content" aria-labelledby="friend-content-title">
+              <div class="friend-empty" id="friend-empty">
+                <div class="empty-mark" aria-hidden="true"><span>◎</span><span>↗</span></div>
+                <h2>Выбери друга</h2>
+                <p>Найди человека по нику или выбери кого-нибудь из списка.</p>
+                <button class="friend-login-button" id="friend-signin" type="button" hidden>Войти в аккаунт</button>
+              </div>
+              <div class="friend-profile" id="friend-profile" hidden>
+                <div class="friend-profile-top">
+                  <div class="friend-person"><span class="friend-avatar" id="friend-avatar"></span><div><p class="eyebrow">ПРОФИЛЬ ДРУГА</p><h2 id="friend-content-title"></h2></div></div>
+                  <button class="remove-friend-button" id="remove-friend" type="button">Убрать из друзей</button>
+                </div>
+                <nav class="shared-tabs" aria-label="Разделы друга">
+                  <button class="shared-tab is-active" type="button" data-shared-view="calendar">Календарь</button>
+                  <button class="shared-tab" type="button" data-shared-view="math">Математика</button>
+                  <button class="shared-tab" type="button" data-shared-view="english">Английский</button>
+                </nav>
+                <div class="shared-content" id="shared-content" aria-live="polite"></div>
+              </div>
+            </section>
+          </div>
+          <p class="friends-message" id="friends-message" role="status"></p>
+        </section>
+      </main>
+
+      <footer class="footer"><span>ритм<span class="brand-period">.</span></span><span>Твой день — в твоих руках</span><span id="footer-year"></span></footer>
+    </div>
+
+    <dialog class="day-dialog" id="day-dialog" aria-labelledby="dialog-title">
+      <div class="dialog-content">
+      <div class="dialog-header">
+        <div>
+          <p class="eyebrow">ТВОЙ ПЛАН НА ДЕНЬ</p>
+          <h2 id="dialog-title"></h2>
+          <p class="dialog-subtitle" id="dialog-subtitle"></p>
+        </div>
+        <button class="icon-button close-button" id="close-dialog" type="button" aria-label="Закрыть окно" title="Закрыть">×</button>
+      </div>
+      <div class="day-progress" aria-live="polite">
+        <div class="progress-track"><span id="progress-fill"></span></div>
+        <span id="progress-label">0 из 18 выполнено</span>
+      </div>
+      <div class="schedule-heading"><span>ВРЕМЯ</span><span>ЧТО НУЖНО СДЕЛАТЬ</span><span>ГОТОВО</span></div>
+      <div class="schedule-list" id="schedule-list"></div>
+      <div class="dialog-footer">
+        <button class="add-task-button" id="add-task" type="button"><span aria-hidden="true">＋</span> Добавить дело</button>
+        <span class="autosave-note"><span class="save-check" aria-hidden="true">✓</span> Сохраняется автоматически</span>
+      </div>
+      </div>
+    </dialog>
+
+    <dialog class="account-dialog" id="account-dialog" aria-labelledby="account-title">
+      <form class="account-form" id="account-form">
+        <div class="dialog-header">
+          <div><p class="eyebrow">АККАУНТ РИТМ</p><h2 id="account-title">Войти</h2><p class="dialog-subtitle" id="account-description">Войди, чтобы находить друзей и делиться планами.</p></div>
+          <button class="icon-button close-button" id="close-account" type="button" aria-label="Закрыть окно">×</button>
+        </div>
+        <div class="account-fields">
+          <label id="account-username-row" hidden for="account-username">Никнейм<input id="account-username" autocomplete="username" minlength="3" maxlength="24" pattern="[A-Za-z0-9_.-]{3,24}" placeholder="например, alex_7" /></label>
+          <label for="account-email">Электронная почта<input id="account-email" type="email" autocomplete="email" required placeholder="you@example.com" /></label>
+          <label for="account-password">Пароль<input id="account-password" type="password" autocomplete="current-password" minlength="8" required placeholder="Не менее 8 символов" /></label>
+          <button class="generate-button account-submit" id="account-submit" type="submit">Войти</button>
+          <button class="account-logout" id="account-logout" type="button" hidden>Выйти из аккаунта</button>
+          <p class="account-status" id="account-status" role="status"></p>
+          <p class="account-switch-copy" id="account-switch-copy">Впервые здесь? <button id="account-mode-toggle" type="button">Создать аккаунт</button></p>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>
